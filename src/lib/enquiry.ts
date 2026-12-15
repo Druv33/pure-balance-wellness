@@ -33,3 +33,16 @@ export function buildEnquiryMessage(experience: ExperienceId, time: TimeId): str
 export function buildWhatsAppUrl(experience: ExperienceId, time: TimeId): string {
   return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(buildEnquiryMessage(experience, time))}`;
 }
+
+/** Quick questions offered in the floating WhatsApp chat. */
+export const quickQuestions = [
+  { label: "Yoga classes", url: buildWhatsAppUrl("yoga", "none") },
+  { label: "Meditation & breathwork", url: buildWhatsAppUrl("meditation", "none") },
+  { label: "Sound healing", url: buildWhatsAppUrl("sound", "none") },
+  {
+    label: "Class timings & fees",
+    url: `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(
+      "Hi Pooja, could you share the current class timings and fees at Pure Balance in Vesu?",
+    )}`,
+  },
+];

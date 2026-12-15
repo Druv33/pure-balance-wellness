@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { Header, MobileDock } from "@/components/site/Header";
+import { Concierge } from "@/components/site/Concierge";
+import { Header } from "@/components/site/Header";
 import {
   Events,
   Experiences,
@@ -84,7 +85,7 @@ function Index() {
         <Faq />
       </main>
       <Footer />
-      <MobileDock />
+      <Concierge />
     </SiteUIProvider>
   );
 }

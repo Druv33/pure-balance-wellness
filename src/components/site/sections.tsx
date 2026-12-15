@@ -6,12 +6,13 @@ import {
   ChevronRight,
   MapPin,
   MessageCircle,
+  Pause,
   Phone,
   Play,
   Plus,
   Star,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { fullAddress, site, type Media } from "@/content/site";
 import { Reveal } from "./Reveal";
@@ -20,16 +21,35 @@ import { btnLight, btnOutline, btnPrimary, textLink, useSiteUI } from "./ui-cont
 const wrap = "mx-auto w-full max-w-7xl px-5 md:px-10";
 const h2 = "font-display text-[2.6rem] leading-[1.02] md:text-6xl";
 
-function Photo({ media, className = "", eager = false }: { media: Media; className?: string; eager?: boolean }) {
+function Photo({
+  media,
+  className = "",
+  sizes = "(min-width: 1024px) 50vw, 100vw",
+}: {
+  media: Media;
+  className?: string;
+  sizes?: string;
+}) {
   return (
     <img
       src={media.src}
+      {...(media.srcSet ? { srcSet: media.srcSet, sizes } : {})}
       alt={media.alt}
       width={media.width}
       height={media.height}
-      {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
+      loading="lazy"
+      style={media.focus ? { objectPosition: media.focus } : undefined}
       className={`size-full object-cover ${className}`}
     />
+  );
+}
+
+function PhotoCaption({ media }: { media: Media }) {
+  if (!media.caption) return null;
+  return (
+    <span className="absolute top-4 left-4 rounded-full bg-card/90 px-3 py-1 text-[0.7rem] font-semibold tracking-[0.14em] text-foreground uppercase">
+      {media.caption}
+    </span>
   );
 }
 
@@ -50,47 +70,89 @@ function BowlRim() {
   );
 }
 
+const SLIDE_MS = 6000;
+
 export function Hero() {
   const { openEnquiry } = useSiteUI();
-  const { heroLandscape, heroPortrait } = site.media;
-  const poster = heroLandscape ?? heroPortrait;
+  const slides = site.media.heroSlides;
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+
+  // Decided after mount: the server cannot read the visitor's motion setting.
+  useEffect(() => {
+    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
+  useEffect(() => {
+    if (!playing || slides.length < 2) return;
+    const id = setInterval(() => {
+      if (!document.hidden) setIndex((i) => (i + 1) % slides.length);
+    }, SLIDE_MS);
+    return () => clearInterval(id);
+  }, [playing, slides.length]);
+
+  const words = site.headline.split(" ");
 
   return (
     <section
       id="hero"
-      className="relative isolate flex min-h-svh flex-col lg:min-h-[min(100svh,56rem)] justify-end overflow-hidden bg-primary text-primary-foreground"
+      className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-primary text-primary-foreground lg:min-h-[min(100svh,60rem)]"
     >
-      {poster ? (
+      {slides.length > 0 ? (
         <>
-          <picture>
-            {heroPortrait && heroLandscape ? (
-              <source media="(max-width: 767px)" srcSet={heroPortrait.src} />
-            ) : null}
-            <img
-              src={poster.src}
-              alt={poster.alt}
-              width={poster.width}
-              height={poster.height}
-              fetchPriority="high"
-              className="absolute inset-0 -z-20 size-full object-cover object-[70%_30%]"
-            />
-          </picture>
+          <div className="absolute inset-0 -z-20">
+            {slides.map((m, i) => (
+              <img
+                key={m.src}
+                src={m.src}
+                {...(m.srcSet ? { srcSet: m.srcSet, sizes: "100vw" } : {})}
+                alt={i === index ? m.alt : ""}
+                aria-hidden={i === index ? undefined : true}
+                width={m.width}
+                height={m.height}
+                fetchPriority={i === 0 ? "high" : "low"}
+                data-active={i === index}
+                data-playing={playing}
+                style={m.focus ? { objectPosition: m.focus } : undefined}
+                className="hero-slide absolute inset-0 size-full object-cover"
+              />
+            ))}
+          </div>
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 bg-linear-to-t from-primary/85 via-primary/35 to-primary/30"
+            className="absolute inset-0 -z-10 bg-linear-to-t from-primary via-primary/45 to-primary/40"
           />
         </>
       ) : (
         <BowlRim />
       )}
 
-      <div className={`${wrap} hero-lift pt-28 pb-10 md:pb-16 lg:pb-20`}>
-        <p className="eyebrow text-brass-soft">{site.locationLabel}</p>
-        <h1 className="mt-4 max-w-[11ch] font-display text-[clamp(2.75rem,12.5vw,3.4rem)] leading-[0.95] md:max-w-none md:text-[clamp(4rem,7.2vw,5.75rem)]">
-          {site.headline}
+      <div className={`${wrap} pt-28 pb-10 md:pb-16 lg:pb-20`}>
+        <p className="eyebrow hero-lift text-brass-soft" style={{ animationDelay: "150ms" }}>
+          {site.locationLabel}
+        </p>
+        <h1 className="mt-4 max-w-[11ch] font-display text-[clamp(2.75rem,12.5vw,3.4rem)] leading-[0.98] md:max-w-none md:text-[clamp(4rem,7.2vw,5.75rem)]">
+          {words.map((word, i) => (
+            <span key={`${word}-${i}`}>
+              <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+                <span className="hero-word" style={{ animationDelay: `${300 + i * 110}ms` }}>
+                  {word}
+                </span>
+              </span>
+              {i < words.length - 1 ? " " : null}
+            </span>
+          ))}
         </h1>
-        <p className="mt-5 max-w-[34ch] text-lg text-primary-foreground/85 md:text-xl">{site.subhead}</p>
-        <div className="mt-8 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-7">
+        <p
+          className="hero-lift mt-5 max-w-[34ch] text-lg text-primary-foreground/90 md:text-xl"
+          style={{ animationDelay: "850ms" }}
+        >
+          {site.subhead}
+        </p>
+        <div
+          className="hero-lift mt-8 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-7"
+          style={{ animationDelay: "1050ms" }}
+        >
           <button id="hero-cta" type="button" onClick={() => openEnquiry()} className={btnLight}>
             Plan Your First Session <ArrowRight className="size-4" aria-hidden />
           </button>
@@ -98,6 +160,27 @@ export function Hero() {
             Explore Experiences <ArrowRight className="size-4" aria-hidden />
           </a>
         </div>
+
+        {slides.length > 1 ? (
+          <div className="mt-8 flex items-center gap-4 text-primary-foreground/85">
+            <button
+              type="button"
+              onClick={() => setPlaying((p) => !p)}
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-medium"
+            >
+              {playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
+              {playing ? "Pause photos" : "Play photos"}
+            </button>
+            <div className="flex gap-1.5" aria-hidden>
+              {slides.map((m, i) => (
+                <span
+                  key={m.src}
+                  className={`h-px w-8 transition-colors duration-300 ${i === index ? "bg-primary-foreground" : "bg-primary-foreground/35"}`}
+                />
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
     </section>
   );
@@ -169,13 +252,14 @@ export function Experiences() {
           <Reveal className="lg:col-span-7">
             <article className="flex h-full flex-col overflow-hidden rounded-lg bg-oat">
               {mediaFor.yoga ? (
-                <div className="aspect-[4/3] lg:aspect-[16/11]">
-                  <Photo media={mediaFor.yoga} />
+                <div className="relative aspect-[4/3] lg:aspect-[16/11]">
+                  <Photo media={mediaFor.yoga} sizes="(min-width: 1024px) 58vw, 100vw" />
+                  <PhotoCaption media={mediaFor.yoga} />
                 </div>
               ) : null}
               <div className="flex grow flex-col p-6 md:p-10">
                 <p className="font-display text-2xl text-clay">01</p>
-                <h3 className="mt-auto pt-16 font-display text-[3.2rem] leading-none md:pt-28 md:text-[5rem]">
+                <h3 className="mt-auto pt-10 font-display text-[3.2rem] leading-none md:text-[5rem]">
                   {yoga.title}
                 </h3>
                 <p className="mt-5 max-w-[46ch] text-muted-foreground">{yoga.text}</p>
@@ -193,8 +277,9 @@ export function Experiences() {
                 <Reveal key={exp.id}>
                   <article className="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card">
                     {media ? (
-                      <div className="aspect-[16/10]">
-                        <Photo media={media} />
+                      <div className="relative aspect-[16/10]">
+                        <Photo media={media} sizes="(min-width: 1024px) 40vw, 100vw" />
+                        <PhotoCaption media={media} />
                       </div>
                     ) : null}
                     <div className="flex grow flex-col p-6 md:p-8">
@@ -224,7 +309,7 @@ const reelTones = [
 
 export function Inside() {
   const rail = useRef<HTMLUListElement>(null);
-  const { space, gallery } = site.media;
+  const { gallery } = site.media;
 
   function step(dir: 1 | -1) {
     const el = rail.current;
@@ -255,15 +340,13 @@ export function Inside() {
           </div>
         </Reveal>
 
-        {space ? (
-          <Reveal className="mt-12 grid gap-4 md:grid-cols-3">
-            <div className="aspect-[16/10] overflow-hidden rounded-lg md:col-span-3 md:aspect-[21/9]">
-              <Photo media={space} />
-            </div>
-            {gallery.slice(0, 3).map((m) => (
-              <div key={m.src} className="aspect-[4/5] overflow-hidden rounded-lg">
+        {gallery.length > 0 ? (
+          <Reveal className="mt-12 grid gap-4 sm:grid-cols-2 md:gap-6">
+            {gallery.map((m) => (
+              <figure key={m.src} className="relative aspect-[4/5] overflow-hidden rounded-lg">
                 <Photo media={m} />
-              </div>
+                <PhotoCaption media={m} />
+              </figure>
             ))}
           </Reveal>
         ) : null}

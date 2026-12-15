@@ -163,6 +163,35 @@
   animation: hero-lift 450ms ease-out both;
 }
 
+@keyframes hero-word {
+  from {
+    transform: translateY(105%);
+  }
+}
+.hero-word {
+  display: inline-block;
+  animation: hero-word 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+.hero-slide {
+  opacity: 0;
+  transition: opacity 1400ms ease;
+}
+.hero-slide[data-active="true"] {
+  opacity: 1;
+}
+.hero-slide[data-active="true"][data-playing="true"] {
+  animation: hero-zoom 9s ease-out both;
+}
+
 @keyframes rim-draw {
   from {
     stroke-dashoffset: 1;
@@ -176,6 +205,9 @@
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .hero-lift,
+  .hero-word,
+  .hero-slide,
+  .hero-slide[data-active="true"][data-playing="true"],
   .rim circle {
     animation: none;
     transition: none;

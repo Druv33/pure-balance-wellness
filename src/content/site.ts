@@ -1,7 +1,45 @@
 // Single editable source for Pure Balance content.
 // Facts were observed on the studio's Google profile and Instagram on 15 December 2026.
 
-export type Media = { src: string; alt: string; width: number; height: number };
+import entranceSign from "@/assets/entrance-sign-1400.webp.asset.json";
+import entranceSignSm from "@/assets/entrance-sign-720.webp.asset.json";
+import entranceWall from "@/assets/entrance-wall-1400.webp.asset.json";
+import entranceWallSm from "@/assets/entrance-wall-720.webp.asset.json";
+import outdoorYoga from "@/assets/outdoor-yoga-1400.webp.asset.json";
+import outdoorYogaSm from "@/assets/outdoor-yoga-720.webp.asset.json";
+import soundBowls from "@/assets/sound-bowls-1400.webp.asset.json";
+import soundBowlsSm from "@/assets/sound-bowls-720.webp.asset.json";
+import soundSession from "@/assets/sound-session-1400.webp.asset.json";
+import soundSessionSm from "@/assets/sound-session-720.webp.asset.json";
+import studioClass from "@/assets/studio-class-1400.webp.asset.json";
+import studioClassSm from "@/assets/studio-class-720.webp.asset.json";
+
+export type Media = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  srcSet?: string;
+  /** CSS object-position for tight crops, e.g. "50% 30%". */
+  focus?: string;
+  /** Short visible label, e.g. the setting. */
+  caption?: string;
+};
+
+type Asset = { url: string };
+function photo(large: Asset, small: Asset, width: number, height: number, alt: string, extra: Partial<Media> = {}): Media {
+  return { src: large.url, srcSet: `${small.url} 720w, ${large.url} 1400w`, width, height, alt, ...extra };
+}
+
+// Photos published by the studio on its own Google Business Profile, fetched 15 December 2026.
+const photos = {
+  studioClass: photo(studioClass, studioClassSm, 1400, 1866, "Five students seated in meditation on mats on the timber floor of the Pure Balance studio in Vesu", { focus: "50% 62%" }),
+  soundBowls: photo(soundBowls, soundBowlsSm, 1400, 1866, "A sound healing set-up at Pure Balance: brass singing bowls arranged around a woven mat, with the teacher seated playing a bowl", { focus: "50% 40%" }),
+  soundSession: photo(soundSession, soundSessionSm, 1400, 1866, "A group seated on mats around singing bowls during a sound session in the Pure Balance studio", { focus: "50% 55%" }),
+  outdoorYoga: photo(outdoorYoga, outdoorYogaSm, 1400, 1050, "Two people practising a partner plank on yoga mats on a lawn", { caption: "Outdoor session" }),
+  entranceWall: photo(entranceWall, entranceWallSm, 1400, 1866, "The Pure Balance shopfront at night, with posters about the studio's practices and lamps along the floor"),
+  entranceSign: photo(entranceSign, entranceSignSm, 1400, 1866, "The glass-front entrance of the studio under the Pure Balance with Pooja sign, decorated with marigold garlands", { focus: "50% 32%" }),
+};
 
 export type StudioEvent = {
   title: string;
@@ -70,7 +108,21 @@ export const site = {
     { title: "A welcoming atmosphere" },
   ],
   // Add approved, accurately attributed excerpts here: { quote, author }.
-  reviewQuotes: [] as { quote: string; author: string }[],
+  // Verbatim excerpts from public Google reviews, read on 15 December 2026.
+  reviewQuotes: [
+    {
+      quote: "I started my yoga journey with Pooja ma'am as a beginner - this is the best decision ever.",
+      author: "Rishi Garg",
+    },
+    {
+      quote: "She is being the best motivator and makes sure we reach the goal with a family like environment that creates positivity and power.",
+      author: "Ruchi Doshi",
+    },
+    {
+      quote: "I feel proud and happy to be a part of Pure Balance.",
+      author: "Saurabh jain",
+    },
+  ] as { quote: string; author: string }[],
 
   experiences: [
     {
@@ -162,15 +214,14 @@ export const site = {
   // Real, studio-approved files only. Leave a slot null and its photo block stays hidden.
   media: {
     logo: null as Media | null,
-    heroLandscape: null as Media | null,
-    heroPortrait: null as Media | null,
-    yoga: null as Media | null,
-    meditation: null as Media | null,
-    sound: null as Media | null,
-    space: null as Media | null,
-    gallery: [] as Media[],
+    // Photos that fade through behind the opening headline.
+    heroSlides: [photos.soundBowls, photos.studioClass, photos.soundSession] as Media[],
+    yoga: photos.outdoorYoga as Media | null,
+    meditation: photos.studioClass as Media | null,
+    sound: photos.soundBowls as Media | null,
+    gallery: [photos.soundSession, photos.entranceWall] as Media[],
     pooja: null as Media | null,
-    entrance: null as Media | null,
+    entrance: photos.entranceSign as Media | null,
   },
 
   seo: {

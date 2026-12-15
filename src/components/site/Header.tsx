@@ -30,19 +30,21 @@ function Wordmark() {
 export function Header() {
   const { openEnquiry, menuOpen, setMenuOpen } = useSiteUI();
   const [solid, setSolid] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [active, setActive] = useState("");
 
   useEffect(() => {
-    const hero = document.getElementById("hero");
-    if (!hero) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) setSolid(!entry.isIntersecting);
-      },
-      { rootMargin: "-72px 0px 0px 0px" },
-    );
-    io.observe(hero);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setSolid(y > 24);
+      // Hide while reading down the page; bring the header back on the way up.
+      if (y > last + 4 && y > 160) setHidden(true);
+      else if (y < last - 4 || y <= 160) setHidden(false);
+      last = y;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     const spy = new IntersectionObserver(
       (entries) => {
@@ -55,14 +57,16 @@ export function Header() {
       if (el) spy.observe(el);
     }
     return () => {
-      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
       spy.disconnect();
     };
   }, []);
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] transition-colors duration-200 ${
+      className={`fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] transition-[background-color,color,border-color,translate] duration-200 focus-within:translate-y-0 ${
+        hidden && !menuOpen ? "-translate-y-full" : "translate-y-0"
+      } ${
         solid
           ? "border-border bg-background/95 text-foreground backdrop-blur-md"
           : "border-transparent bg-transparent text-primary-foreground"
@@ -163,46 +167,3 @@ export function Header() {
   );
 }
 
-/** Phone-only contact dock, shown once the hero's main action has scrolled away. */
-export function MobileDock() {
-  const { overlayOpen } = useSiteUI();
-  const [past, setPast] = useState(false);
-
-  useEffect(() => {
-    const cta = document.getElementById("hero-cta");
-    if (!cta) return;
-    const io = new IntersectionObserver((entries) => {
-      const e = entries[0];
-      if (e) setPast(!e.isIntersecting && e.boundingClientRect.top < 0);
-    });
-    io.observe(cta);
-    return () => io.disconnect();
-  }, []);
-
-  const shown = past && !overlayOpen;
-
-  return (
-    <div
-      aria-hidden={!shown}
-      inert={!shown}
-      className={`fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_oklch(0.31_0.034_143.1/0.35)] transition-transform duration-200 md:hidden ${
-        shown ? "translate-y-0" : "translate-y-full"
-      }`}
-    >
-      <a
-        href={site.links.call}
-        className="flex min-h-14 items-center justify-center gap-2 text-sm font-semibold tracking-[0.14em] uppercase"
-      >
-        <Phone className="size-4" aria-hidden /> Call
-      </a>
-      <a
-        href={site.links.whatsapp}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex min-h-14 items-center justify-center gap-2 bg-primary text-sm font-semibold tracking-[0.14em] text-primary-foreground uppercase"
-      >
-        <MessageCircle className="size-4" aria-hidden /> WhatsApp
-      </a>
-    </div>
-  );
-}
