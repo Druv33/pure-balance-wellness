@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All studio identity, links, hours, experiences, reels, reviews, events and media live in `src/content/site.ts`; components read from it and never hard-code business facts. Why: one editable source for a login-free site.
+- Media slots in `site.media` are `null` until a real studio file exists; every photo block renders only when its slot is set. Why: stock or generated imagery is not allowed.
+- The WhatsApp enquiry text is built only in `src/lib/enquiry.ts` (tested in `src/test/enquiry.test.ts`). Why: every entry point must send the same message.
