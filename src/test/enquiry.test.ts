@@ -14,7 +14,7 @@ describe("WhatsApp enquiry message", () => {
 
   it("sends to the studio's public number with the message URL-encoded", () => {
     const url = buildWhatsAppUrl("yoga", "evening");
-    expect(url.startsWith("https://wa.me/919173542689?text=")).toBe(true);
+    expect(url.startsWith("https://api.whatsapp.com/send?phone=919173542689&text=")).toBe(true);
     expect(url).not.toContain(" ");
     expect(decodeURIComponent(url.split("text=")[1] ?? "")).toBe(buildEnquiryMessage("yoga", "evening"));
   });

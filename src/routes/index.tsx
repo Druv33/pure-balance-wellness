@@ -13,6 +13,8 @@ import {
   MeetPooja,
   Proof,
   Reviews,
+  StudioGallery,
+  StudioMoments,
   Visit,
 } from "@/components/site/sections";
 import { SiteUIProvider } from "@/components/site/ui-context";
@@ -44,7 +46,6 @@ const localBusiness = {
   sameAs: [site.links.instagram],
 };
 
-// The home route ships no og:image until an approved studio photo exists.
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
@@ -75,10 +76,12 @@ function Index() {
       <main>
         <Hero />
         <Proof />
-        <Experiences />
+        <StudioGallery />
         <Inside />
-        <MeetPooja />
+        <Experiences />
         <FirstVisit />
+        <MeetPooja />
+        <StudioMoments />
         <Reviews />
         <Events />
         <Visit />

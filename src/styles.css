@@ -11,7 +11,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Pure Balance design system: warm chalk, deep olive, clay and brass. All colors in oklch. */
+/* Pure Balance design system: warm ivory, deep forest/espresso, clay and warm brass. All colors in oklch. */
 @theme inline {
   --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --font-sans: "DM Sans Variable", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -47,6 +47,7 @@
   --color-clay: var(--clay);
   --color-brass: var(--brass);
   --color-brass-soft: var(--brass-soft);
+  --color-espresso: var(--espresso);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -63,15 +64,16 @@
 }
 
 :root {
-  --radius: 0.375rem;
-  --background: oklch(0.967 0.011 89.7); /* warm chalk #F7F4EC */
-  --foreground: oklch(0.31 0.034 143.1); /* deep olive #263525 */
-  --oat: oklch(0.917 0.023 87.2); /* #EAE3D3 */
-  --leaf: oklch(0.547 0.066 126); /* #67784D */
-  --clay: oklch(0.459 0.065 39.6); /* #774B3C */
-  --brass: oklch(0.659 0.082 78.9); /* #AD8C56 */
-  --brass-soft: oklch(0.8 0.07 82); /* brass tint for text on olive */
-  --card: oklch(0.994 0.008 91.5); /* #FFFDF7 */
+  --radius: 0.5rem;
+  --background: oklch(0.967 0.011 89.7); /* warm ivory #F7F4EC */
+  --foreground: oklch(0.27 0.032 145); /* deep sanctuary olive #1E2E1E */
+  --espresso: oklch(0.19 0.012 65); /* luxury dark obsidian-espresso #1A1714 */
+  --oat: oklch(0.922 0.02 87.2); /* #ECE5D6 */
+  --leaf: oklch(0.51 0.062 142); /* calm sage-olive #526B56 */
+  --clay: oklch(0.52 0.085 52); /* warm terracotta-bronze #93623A */
+  --brass: oklch(0.71 0.095 82); /* warm muted gold #C5A163 */
+  --brass-soft: oklch(0.84 0.07 84); /* soft gold for dark surfaces */
+  --card: oklch(0.994 0.008 91.5); /* #FFFDF8 */
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
@@ -80,13 +82,13 @@
   --secondary: var(--oat);
   --secondary-foreground: var(--foreground);
   --muted: var(--oat);
-  --muted-foreground: oklch(0.42 0.03 140);
+  --muted-foreground: oklch(0.43 0.025 140);
   --accent: var(--clay);
   --accent-foreground: oklch(0.994 0.008 91.5);
   --destructive: oklch(0.5 0.19 27);
   --destructive-foreground: oklch(0.994 0.008 91.5);
-  --border: oklch(0.86 0.027 87);
-  --input: oklch(0.86 0.027 87);
+  --border: oklch(0.87 0.024 87);
+  --input: oklch(0.87 0.024 87);
   --ring: var(--leaf);
   --chart-1: var(--foreground);
   --chart-2: var(--leaf);
@@ -134,62 +136,99 @@
   }
 }
 
-/* Small uppercase label used above headings. */
+/* Small uppercase editorial label used above headings. */
 @utility eyebrow {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
+}
+
+/* Architectural vertical pinstripe grid for dark showcase sections */
+.bg-dark-grid {
+  background-color: var(--espresso);
+  background-image: linear-gradient(
+    to right,
+    oklch(0.99 0 0 / 0.045) 1px,
+    transparent 1px
+  );
+  background-size: 36px 100%;
 }
 
 /* Section reveal: content stays visible without scripts; only below-the-fold blocks are held back. */
 .reveal {
   transition:
-    opacity 420ms ease,
-    transform 420ms ease;
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reveal-pending {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(18px);
 }
 
+/* Hero entrance choreography */
 @keyframes hero-lift {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 .hero-lift {
-  animation: hero-lift 450ms ease-out both;
+  animation: hero-lift 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes hero-word {
   from {
-    transform: translateY(105%);
+    opacity: 0;
+    transform: translateY(110%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 .hero-word {
   display: inline-block;
-  animation: hero-word 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: hero-word 820ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Ken Burns slow zoom + subtle drift for cycling hero backgrounds */
 @keyframes hero-zoom {
-  from {
-    transform: scale(1);
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
   }
-  to {
-    transform: scale(1.08);
+  100% {
+    transform: scale(1.1) translate3d(-1.2%, -0.8%, 0);
   }
 }
 .hero-slide {
   opacity: 0;
-  transition: opacity 1400ms ease;
+  transition: opacity 1500ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
 }
 .hero-slide[data-active="true"] {
   opacity: 1;
 }
 .hero-slide[data-active="true"][data-playing="true"] {
-  animation: hero-zoom 9s ease-out both;
+  animation: hero-zoom 8.5s ease-out both;
+}
+
+/* Subtle progress fill for active slide bar */
+@keyframes slide-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.slide-bar-fill {
+  transform-origin: left;
+  animation: slide-progress 4.8s linear both;
 }
 
 @keyframes rim-draw {
@@ -202,13 +241,49 @@
   animation: rim-draw 1600ms ease-out both;
 }
 
+/* Gentle scroll indicator pulse */
+@keyframes scroll-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+.scroll-bob {
+  animation: scroll-bob 2.2s ease-in-out infinite;
+}
+
+/* Chatbot typing dots */
+@keyframes typing-dot {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+.typing-dot {
+  animation: typing-dot 1.1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .hero-lift,
   .hero-word,
   .hero-slide,
   .hero-slide[data-active="true"][data-playing="true"],
-  .rim circle {
+  .slide-bar-fill,
+  .rim circle,
+  .scroll-bob,
+  .typing-dot {
     animation: none;
     transition: none;
   }
