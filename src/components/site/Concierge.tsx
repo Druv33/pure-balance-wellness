@@ -1,10 +1,30 @@
-import { ArrowUpRight, Instagram, MessageCircle, Phone, Send, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Phone, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { site } from "@/content/site";
 import { buildCustomWhatsAppUrl, quickQuestions } from "@/lib/enquiry";
 import { BrandMonogram } from "./Header";
 import { useSiteUI } from "./ui-context";
+
+/** Official-style WhatsApp glyph (speech bubble with phone handset). */
+export function WhatsAppIcon({ className = "size-6" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 32 32" fill="currentColor" className={className}>
+      <path d="M16.01 3.2C8.94 3.2 3.2 8.93 3.2 16c0 2.26.59 4.46 1.71 6.4L3.1 28.9l6.68-1.75a12.75 12.75 0 0 0 6.23 1.62h.01c7.06 0 12.8-5.73 12.8-12.78 0-3.42-1.33-6.63-3.75-9.04a12.7 12.7 0 0 0-9.06-3.75Zm0 23.4h-.01a10.6 10.6 0 0 1-5.41-1.48l-.39-.23-3.96 1.04 1.06-3.86-.25-.4a10.56 10.56 0 0 1-1.63-5.67c0-5.85 4.76-10.6 10.61-10.6 2.83 0 5.49 1.1 7.49 3.11a10.53 10.53 0 0 1 3.1 7.5c0 5.85-4.76 10.59-10.61 10.59Zm5.82-7.94c-.32-.16-1.88-.93-2.17-1.03-.29-.11-.5-.16-.72.16-.21.32-.82 1.03-1.01 1.24-.19.22-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.22.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.14 3.09 1.3 3.3c.16.21 2.25 3.44 5.45 4.82.76.33 1.36.53 1.82.67.76.24 1.46.21 2.01.13.61-.09 1.88-.77 2.15-1.51.27-.74.27-1.38.19-1.51-.08-.13-.29-.21-.61-.37Z" />
+    </svg>
+  );
+}
+
+/** Official-style Instagram glyph (rounded camera frame, lens ring & flash dot). */
+export function InstagramIcon({ className = "size-6" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" className={className}>
+      <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5.25" stroke="currentColor" strokeWidth="2" />
+      <circle cx="12" cy="12" r="4.25" stroke="currentColor" strokeWidth="2" />
+      <circle cx="17.5" cy="6.5" r="1.25" fill="currentColor" />
+    </svg>
+  );
+}
 
 type ChatMessage = {
   id: string;
@@ -24,7 +44,14 @@ const INITIAL_MESSAGES: ChatMessage[] = [
 
 function buildSmartReply(input: string): { text: string; whatsappUrl: string; showInstagram?: boolean } {
   const lower = input.toLowerCase();
-  if (lower.includes("time") || lower.includes("timing") || lower.includes("hour") || lower.includes("fee") || lower.includes("price") || lower.includes("batch")) {
+  if (
+    lower.includes("time") ||
+    lower.includes("timing") ||
+    lower.includes("hour") ||
+    lower.includes("fee") ||
+    lower.includes("price") ||
+    lower.includes("batch")
+  ) {
     return {
       text: "We are open Monday to Friday, 7:00 – 9:00 AM and 2:00 – 8:00 PM IST (Sat & Sun closed). Tap below to get exact batch timings & fee details directly from Pooja on WhatsApp.",
       whatsappUrl: buildCustomWhatsAppUrl(`Hi Pooja, ${input}`),
@@ -36,7 +63,13 @@ function buildSmartReply(input: string): { text: string; whatsappUrl: string; sh
       whatsappUrl: buildCustomWhatsAppUrl(`Hi Pooja, I'd like to enquire about Sound Healing. ${input}`),
     };
   }
-  if (lower.includes("locat") || lower.includes("address") || lower.includes("where") || lower.includes("map") || lower.includes("vesu")) {
+  if (
+    lower.includes("locat") ||
+    lower.includes("address") ||
+    lower.includes("where") ||
+    lower.includes("map") ||
+    lower.includes("vesu")
+  ) {
     return {
       text: "We're located at UG-113A, Rajmahal Complex, near Hills High School, Vesu, Surat 395007. Easy parking is available right at the complex.",
       whatsappUrl: buildCustomWhatsAppUrl(`Hi Pooja, I'd like directions / visit details for the Vesu studio. ${input}`),
@@ -56,7 +89,7 @@ function buildSmartReply(input: string): { text: string; whatsappUrl: string; sh
   };
 }
 
-/** Floating Instagram & WhatsApp buttons, interactive WhatsApp/Instagram concierge chatbot, and mobile Call/WhatsApp bar. */
+/** Floating equal-size real Instagram & WhatsApp buttons, interactive concierge chatbot, and mobile Call/WhatsApp bar. */
 export function Concierge() {
   const { overlayOpen, openEnquiry } = useSiteUI();
   const [past, setPast] = useState(false);
@@ -170,10 +203,10 @@ export function Concierge() {
           >
             {/* Chatbot header */}
             <div className="flex items-center justify-between gap-3 bg-espresso px-4 py-3.5 text-primary-foreground">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <div className="relative">
-                  <BrandMonogram className="size-9 border-brass/50 bg-card/95" />
-                  <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-emerald-400 ring-2 ring-espresso" />
+                  <BrandMonogram className="h-8 w-8 text-brass-soft" />
+                  <span className="absolute -right-0.5 bottom-0 size-2.5 rounded-full bg-emerald-400 ring-2 ring-espresso" />
                 </div>
                 <div>
                   <p className="font-display text-lg leading-none">Pure Balance Concierge</p>
@@ -217,9 +250,9 @@ export function Concierge() {
                         href={m.whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-leaf px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-leaf/90"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#25D366] px-3.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
                       >
-                        <MessageCircle className="size-3.5" aria-hidden /> Continue on WhatsApp{" "}
+                        <WhatsAppIcon className="size-4" /> Continue on WhatsApp{" "}
                         <ArrowUpRight className="size-3" aria-hidden />
                       </a>
                       {m.showInstagram ? (
@@ -229,7 +262,7 @@ export function Concierge() {
                           rel="noopener noreferrer"
                           className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-oat"
                         >
-                          <Instagram className="size-3.5 text-clay" aria-hidden /> Instagram DM
+                          <InstagramIcon className="size-3.5 text-[#E1306C]" /> Instagram DM
                         </a>
                       ) : null}
                     </div>
@@ -289,15 +322,15 @@ export function Concierge() {
           </div>
         ) : null}
 
-        {/* Floating circular Instagram + WhatsApp Chatbot buttons (matching reference design) */}
+        {/* Identical size & rounded floating authentic Instagram + WhatsApp buttons */}
         <a
           href={site.links.instagram}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Instagram ${site.links.instagramHandle}`}
-          className="grid size-13 place-items-center rounded-full bg-espresso text-primary-foreground shadow-lg ring-1 ring-white/15 transition-transform duration-200 hover:scale-105"
+          className="grid size-[52px] place-items-center rounded-full bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white shadow-lg ring-2 ring-white/80 transition-transform duration-200 hover:scale-105"
         >
-          <Instagram className="size-5" aria-hidden />
+          <InstagramIcon className="size-6" />
         </a>
         <button
           ref={toggleRef}
@@ -306,19 +339,13 @@ export function Concierge() {
           aria-expanded={chatOpen}
           aria-controls="whatsapp-chat"
           onClick={() => setChatOpen((o) => !o)}
-          className="relative grid size-14 place-items-center rounded-full bg-leaf text-primary-foreground shadow-xl ring-2 ring-card/70 transition-transform duration-200 hover:scale-105"
+          className="grid size-[52px] place-items-center rounded-full bg-[#25D366] text-white shadow-lg ring-2 ring-white/80 transition-transform duration-200 hover:scale-105"
         >
-          {!chatOpen ? (
-            <span
-              aria-hidden
-              className="absolute top-0.5 right-0.5 size-3 rounded-full bg-brass ring-2 ring-card"
-            />
-          ) : null}
-          {chatOpen ? <X className="size-6" aria-hidden /> : <MessageCircle className="size-6" aria-hidden />}
+          {chatOpen ? <X className="size-6" aria-hidden /> : <WhatsAppIcon className="size-7" />}
         </button>
       </div>
 
-      {/* Mobile sticky bottom Call | WhatsApp split bar (matching reference screenshot) */}
+      {/* Mobile sticky bottom Call | WhatsApp split bar */}
       <div
         aria-hidden={!dockShown}
         inert={!dockShown}
@@ -338,7 +365,7 @@ export function Concierge() {
           rel="noopener noreferrer"
           className="flex min-h-14 items-center justify-center gap-2 bg-brass text-xs font-semibold tracking-[0.18em] text-espresso uppercase"
         >
-          <MessageCircle className="size-4" aria-hidden /> WhatsApp
+          <WhatsAppIcon className="size-4" /> WhatsApp
         </a>
       </div>
     </>

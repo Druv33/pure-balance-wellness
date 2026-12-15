@@ -3,7 +3,6 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowRight,
   ArrowUpRight,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Flower2,
@@ -11,7 +10,6 @@ import {
   Instagram,
   MapPin,
   MessageCircle,
-  Pause,
   Phone,
   Play,
   Plus,
@@ -31,6 +29,7 @@ import {
   type Media,
   type ReelItem,
 } from "@/content/site";
+import { InstagramIcon, WhatsAppIcon } from "./Concierge";
 import { BrandMonogram } from "./Header";
 import { Reveal } from "./Reveal";
 import { btnOutline, btnPrimary, textLink, useSiteUI } from "./ui-context";
@@ -84,7 +83,6 @@ export function Hero() {
   }, [playing, slides.length]);
 
   const words = site.headline.split(" ");
-  const activeSlide = slides[index];
 
   return (
     <section
@@ -111,26 +109,27 @@ export function Hero() {
         ))}
       </div>
 
-      {/* Rich layered editorial scrim for razor-sharp typography legibility */}
+      {/* Layered editorial scrim for crisp text legibility & subtle top contrast for transparent header */}
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-linear-to-t from-espresso/90 via-espresso/50 to-espresso/30"
+        className="absolute inset-0 -z-10 bg-linear-to-t from-espresso/92 via-espresso/45 to-espresso/45"
       />
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-linear-to-r from-espresso/65 via-transparent to-transparent"
+        className="absolute inset-0 -z-10 bg-linear-to-r from-espresso/60 via-transparent to-transparent"
       />
 
-      <div className={`${wrap} pt-24 pb-10 md:pb-16 lg:pb-20`}>
-        <p className="eyebrow hero-lift text-brass-soft" style={{ animationDelay: "120ms" }}>
+      {/* Clean lower-positioned hero copy with staggered blur-to-sharp cinematic animations */}
+      <div className={`${wrap} pt-36 pb-12 md:pb-16 lg:pb-20`}>
+        <p className="eyebrow hero-eyebrow text-brass-soft" style={{ animationDelay: "120ms" }}>
           {site.locationLabel}
         </p>
 
-        <h1 className="mt-4 max-w-[12ch] font-display text-[clamp(2.9rem,12vw,3.8rem)] leading-[0.98] md:max-w-[16ch] md:text-[clamp(4.2rem,7.2vw,6rem)]">
+        <h1 className="mt-4 max-w-[12ch] font-display text-[clamp(3rem,12.5vw,3.9rem)] leading-[0.98] md:max-w-[16ch] md:text-[clamp(4.2rem,7.2vw,6rem)]">
           {words.map((word, i) => (
             <span key={`${word}-${i}`}>
               <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
-                <span className="hero-word" style={{ animationDelay: `${260 + i * 110}ms` }}>
+                <span className="hero-word" style={{ animationDelay: `${260 + i * 120}ms` }}>
                   {word}
                 </span>
               </span>
@@ -140,8 +139,8 @@ export function Hero() {
         </h1>
 
         <p
-          className="hero-lift mt-5 max-w-[36ch] text-lg text-primary-foreground/90 md:text-xl"
-          style={{ animationDelay: "800ms" }}
+          className="hero-lift mt-5 max-w-[34ch] text-lg text-primary-foreground/92 md:text-xl"
+          style={{ animationDelay: "780ms" }}
         >
           {site.subhead}
         </p>
@@ -165,59 +164,6 @@ export function Hero() {
             Explore Experiences <ArrowRight className="size-4" aria-hidden />
           </a>
         </div>
-
-        {/* Interactive studio slideshow controls + caption */}
-        {slides.length > 1 ? (
-          <div
-            className="hero-lift mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 text-primary-foreground/85"
-            style={{ animationDelay: "1120ms" }}
-          >
-            <div className="flex items-center gap-3.5">
-              <button
-                type="button"
-                onClick={() => setPlaying((p) => !p)}
-                aria-label={playing ? "Pause studio slideshow" : "Play studio slideshow"}
-                className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 text-xs font-medium backdrop-blur-xs transition-colors hover:bg-white/20"
-              >
-                {playing ? <Pause className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
-                {playing ? "Live Gallery" : "Paused"}
-              </button>
-              <div className="flex items-center gap-1.5" role="tablist" aria-label="Studio background slides">
-                {slides.map((m, i) => (
-                  <button
-                    key={m.src}
-                    type="button"
-                    role="tab"
-                    aria-selected={i === index}
-                    aria-label={`Show studio photo ${i + 1}: ${m.caption ?? m.alt}`}
-                    onClick={() => setIndex(i)}
-                    className="relative h-1 w-8 overflow-hidden rounded-full bg-white/25 transition-all hover:bg-white/40"
-                  >
-                    {i === index ? (
-                      <span
-                        key={`${index}-${playing ? "play" : "pause"}`}
-                        className={`absolute inset-0 rounded-full bg-brass-soft ${playing ? "slide-bar-fill" : ""}`}
-                      />
-                    ) : null}
-                  </button>
-                ))}
-              </div>
-              {activeSlide?.caption ? (
-                <span className="hidden text-xs tracking-wider text-primary-foreground/75 uppercase sm:inline">
-                  {activeSlide.caption}
-                </span>
-              ) : null}
-            </div>
-
-            <a
-              href="#intro"
-              aria-label="Scroll to studio story"
-              className="scroll-bob hidden items-center gap-1.5 text-xs tracking-[0.18em] text-primary-foreground/75 uppercase md:inline-flex"
-            >
-              Scroll <ChevronDown className="size-4" aria-hidden />
-            </a>
-          </div>
-        ) : null}
       </div>
     </section>
   );
@@ -274,7 +220,7 @@ export function Proof() {
   );
 }
 
-/** Filterable Studio Spaces & Gallery grid matching SN Design Studio reference cards (1000222484 & 1000222486). */
+/** Filterable Studio Spaces & Gallery grid matching SN Design Studio reference cards. */
 export function StudioGallery() {
   const [selectedCategory, setSelectedCategory] = useState<GalleryCategory>("All Spaces");
   const [lightbox, setLightbox] = useState<GalleryItem | null>(null);
@@ -428,7 +374,7 @@ export function StudioGallery() {
   );
 }
 
-/** Instagram Reels & Video Highlights matching SN Design Studio reference (1000222489). */
+/** Instagram Reels & Video Highlights matching SN Design Studio reference. */
 export function Inside() {
   const rail = useRef<HTMLUListElement>(null);
   const [activeReel, setActiveReel] = useState<ReelItem | null>(null);
@@ -451,7 +397,7 @@ export function Inside() {
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-foreground/20 bg-card/85 px-5 text-sm font-medium text-foreground shadow-xs transition-colors hover:border-foreground/45 hover:bg-card"
             >
-              <Instagram className="size-4 text-clay" aria-hidden />
+              <InstagramIcon className="size-4 text-[#E1306C]" />
               Follow {site.links.instagramHandle}
               <ArrowUpRight className="size-4 text-clay" aria-hidden />
             </a>
@@ -491,35 +437,35 @@ export function Inside() {
               type="button"
               onClick={() => setActiveReel(reel)}
               aria-label={`${reel.title}. Open reel preview`}
-              className="group relative flex aspect-[9/16] w-full flex-col justify-between overflow-hidden rounded-2xl bg-espresso p-4 text-left text-primary-foreground shadow-md"
+              className="group relative isolate flex aspect-[9/16] w-full flex-col justify-between overflow-hidden rounded-2xl bg-espresso p-4 text-left text-primary-foreground shadow-md"
             >
               <Photo
                 media={reel.cover}
                 sizes="300px"
-                className="absolute inset-0 transition-transform duration-500 group-hover:scale-105"
+                className="absolute inset-0 z-0 transition-transform duration-500 group-hover:scale-105"
               />
               <span
                 aria-hidden
-                className="absolute inset-0 bg-linear-to-t from-espresso/90 via-espresso/20 to-espresso/40"
+                className="absolute inset-0 z-10 bg-linear-to-t from-espresso/90 via-espresso/20 to-espresso/35"
               />
 
               {/* Top row: dark category pill + white circular Instagram icon */}
-              <span className="relative flex items-center justify-between gap-2">
+              <span className="relative z-20 flex items-center justify-between gap-2">
                 <span className="rounded-full bg-espresso/75 px-3 py-1 text-[0.65rem] font-semibold tracking-[0.16em] text-primary-foreground uppercase backdrop-blur-xs">
                   {reel.setting}
                 </span>
                 <span className="grid size-9 place-items-center rounded-full bg-card text-foreground shadow-sm">
-                  <Instagram className="size-4" aria-hidden />
+                  <InstagramIcon className="size-4" />
                 </span>
               </span>
 
               {/* Center frosted Play button */}
-              <span className="relative mx-auto grid size-15 place-items-center rounded-full bg-card/90 text-espresso shadow-xl backdrop-blur-xs transition-transform duration-200 group-hover:scale-110">
+              <span className="relative z-20 mx-auto grid size-15 place-items-center rounded-full bg-card/90 text-espresso shadow-xl backdrop-blur-xs transition-transform duration-200 group-hover:scale-110">
                 <Play className="ml-0.5 size-6 fill-current" aria-hidden />
               </span>
 
               {/* Bottom duration & serif title */}
-              <span className="relative">
+              <span className="relative z-20">
                 <span className="block text-[0.68rem] font-semibold tracking-[0.18em] text-brass-soft uppercase">
                   {reel.duration}
                 </span>
@@ -542,7 +488,7 @@ export function Inside() {
           rel="noopener noreferrer"
           className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-clay transition-colors hover:text-foreground"
         >
-          <MessageCircle className="size-4" aria-hidden /> Ask about a similar session{" "}
+          <WhatsAppIcon className="size-4 text-[#25D366]" /> Ask about a similar session{" "}
           <ArrowUpRight className="size-4" aria-hidden />
         </a>
       </div>
@@ -553,51 +499,49 @@ export function Inside() {
           <Dialog.Overlay className="fixed inset-0 z-50 bg-espresso/80 backdrop-blur-xs duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
           <Dialog.Content className="fixed top-1/2 left-1/2 z-50 w-[min(92vw,24rem)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-white/15 bg-espresso text-primary-foreground shadow-2xl">
             {activeReel ? (
-              <>
-                <div className="relative aspect-[9/14] w-full overflow-hidden">
-                  <Photo media={activeReel.cover} sizes="400px" />
-                  <span
-                    aria-hidden
-                    className="absolute inset-0 bg-linear-to-t from-espresso via-espresso/30 to-espresso/40"
-                  />
-                  <Dialog.Close
-                    aria-label="Close reel preview"
-                    className="absolute top-3 right-3 grid size-10 place-items-center rounded-full bg-espresso/80 text-white backdrop-blur-xs hover:bg-espresso"
-                  >
-                    <X className="size-5" aria-hidden />
-                  </Dialog.Close>
-                  <div className="absolute inset-x-0 bottom-0 p-5">
-                    <p className="eyebrow text-brass-soft">
-                      {activeReel.kind} · {activeReel.setting}
-                    </p>
-                    <Dialog.Title className="mt-1.5 font-display text-3xl leading-tight">
-                      {activeReel.title}
-                    </Dialog.Title>
-                    <Dialog.Description className="mt-2 text-sm text-primary-foreground/80">
-                      Open this clip on {site.links.instagramHandle} to watch full video & sound.
-                    </Dialog.Description>
-                    <div className="mt-5 flex flex-col gap-2.5">
-                      <a
-                        href={activeReel.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brass px-5 text-sm font-semibold text-espresso transition-colors hover:bg-brass-soft"
-                      >
-                        <Instagram className="size-4" aria-hidden /> Watch on Instagram{" "}
-                        <ArrowUpRight className="size-4" aria-hidden />
-                      </a>
-                      <a
-                        href={site.links.whatsapp}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-white/25 px-4 text-xs font-medium text-primary-foreground hover:bg-white/10"
-                      >
-                        <MessageCircle className="size-3.5" aria-hidden /> Enquire about this session on WhatsApp
-                      </a>
-                    </div>
+              <div className="relative aspect-[9/14] w-full overflow-hidden">
+                <Photo media={activeReel.cover} sizes="400px" />
+                <span
+                  aria-hidden
+                  className="absolute inset-0 bg-linear-to-t from-espresso via-espresso/30 to-espresso/40"
+                />
+                <Dialog.Close
+                  aria-label="Close reel preview"
+                  className="absolute top-3 right-3 grid size-10 place-items-center rounded-full bg-espresso/80 text-white backdrop-blur-xs hover:bg-espresso"
+                >
+                  <X className="size-5" aria-hidden />
+                </Dialog.Close>
+                <div className="absolute inset-x-0 bottom-0 p-5">
+                  <p className="eyebrow text-brass-soft">
+                    {activeReel.kind} · {activeReel.setting}
+                  </p>
+                  <Dialog.Title className="mt-1.5 font-display text-3xl leading-tight">
+                    {activeReel.title}
+                  </Dialog.Title>
+                  <Dialog.Description className="mt-2 text-sm text-primary-foreground/80">
+                    Open this clip on {site.links.instagramHandle} to watch full video & sound.
+                  </Dialog.Description>
+                  <div className="mt-5 flex flex-col gap-2.5">
+                    <a
+                      href={activeReel.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brass px-5 text-sm font-semibold text-espresso transition-colors hover:bg-brass-soft"
+                    >
+                      <Instagram className="size-4" aria-hidden /> Watch on Instagram{" "}
+                      <ArrowUpRight className="size-4" aria-hidden />
+                    </a>
+                    <a
+                      href={site.links.whatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-white/25 px-4 text-xs font-medium text-primary-foreground hover:bg-white/10"
+                    >
+                      <WhatsAppIcon className="size-4 text-[#25D366]" /> Enquire about this session on WhatsApp
+                    </a>
                   </div>
                 </div>
-              </>
+              </div>
             ) : null}
           </Dialog.Content>
         </Dialog.Portal>
@@ -608,7 +552,7 @@ export function Inside() {
 
 const experienceIcons = [Flower2, Sparkles, Wind, Sun] as const;
 
-/** Dark luxury Services / Experiences cards matching SN Design Studio reference (1000222490). */
+/** Dark luxury Services / Experiences cards with fixed stacking context so studio photos always shine through. */
 export function Experiences() {
   const { openEnquiry } = useSiteUI();
 
@@ -633,31 +577,32 @@ export function Experiences() {
             const Icon = experienceIcons[idx % experienceIcons.length] ?? Flower2;
             return (
               <Reveal key={exp.id}>
-                <article className="group relative flex min-h-[24rem] flex-col justify-between overflow-hidden rounded-2xl border border-white/12 p-7 md:min-h-[26rem] md:p-9">
+                <article className="group relative isolate flex min-h-[25rem] flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-espresso p-7 shadow-xl md:min-h-[27rem] md:p-9">
+                  {/* Positive z-index inside isolated card guarantees the studio photo never disappears behind section bg */}
                   <Photo
                     media={exp.image}
                     sizes="(min-width: 768px) 50vw, 100vw"
-                    className="absolute inset-0 -z-20 transition-transform duration-700 group-hover:scale-105"
+                    className="absolute inset-0 z-0 transition-transform duration-700 group-hover:scale-105"
                   />
                   <span
                     aria-hidden
-                    className="absolute inset-0 -z-10 bg-linear-to-t from-espresso/95 via-espresso/75 to-espresso/60"
+                    className="absolute inset-0 z-10 bg-linear-to-t from-espresso/92 via-espresso/58 to-espresso/35 transition-opacity duration-300 group-hover:via-espresso/48"
                   />
 
-                  <div className="flex items-start justify-between">
-                    <span className="grid size-11 place-items-center rounded-xl border border-brass/45 bg-espresso/45 text-brass-soft backdrop-blur-xs">
+                  <div className="relative z-20 flex items-start justify-between">
+                    <span className="grid size-11 place-items-center rounded-xl border border-brass/50 bg-espresso/45 text-brass-soft backdrop-blur-xs">
                       <Icon className="size-5" aria-hidden />
                     </span>
-                    <span className="font-display text-2xl tracking-wider text-primary-foreground/65">
+                    <span className="font-display text-2xl tracking-wider text-white/80">
                       {exp.number}
                     </span>
                   </div>
 
-                  <div className="mt-12">
-                    <h3 className="font-display text-[2.3rem] leading-[1.06] text-white md:text-[2.85rem]">
+                  <div className="relative z-20 mt-14">
+                    <h3 className="font-display text-[2.3rem] leading-[1.06] text-white drop-shadow-xs md:text-[2.85rem]">
                       {exp.title}
                     </h3>
-                    <p className="mt-4 max-w-[44ch] text-[0.96rem] leading-relaxed text-primary-foreground/80">
+                    <p className="mt-4 max-w-[44ch] text-[0.96rem] leading-relaxed text-white/85">
                       {exp.text}
                     </p>
                     <button
@@ -678,7 +623,7 @@ export function Experiences() {
   );
 }
 
-/** Vertical Timeline Process section matching SN Design Studio reference (1000222493). */
+/** Vertical Timeline Process section matching SN Design Studio reference. */
 export function FirstVisit() {
   const { openEnquiry } = useSiteUI();
 
@@ -742,7 +687,7 @@ export function FirstVisit() {
   );
 }
 
-/** Meet the Founder section with arched portrait frame & floating studio badge matching reference (1000222494). */
+/** Meet the Founder section with arched portrait frame & floating studio badge. */
 export function MeetPooja() {
   const { openEnquiry } = useSiteUI();
   const portrait = site.media.pooja;
@@ -757,8 +702,8 @@ export function MeetPooja() {
                 <Photo media={portrait} sizes="(min-width: 1024px) 420px, 90vw" />
               </div>
               {/* Floating overlapping studio badge pill */}
-              <div className="absolute -right-2 -bottom-4 flex items-center gap-3 rounded-full border border-border/90 bg-card/95 py-2.5 pr-5 pl-3 shadow-xl backdrop-blur-md sm:right-2">
-                <BrandMonogram className="size-10" />
+              <div className="absolute -right-2 -bottom-4 flex items-center gap-2.5 rounded-full border border-border/90 bg-card/95 py-2.5 pr-5 pl-4 shadow-xl backdrop-blur-md sm:right-2">
+                <BrandMonogram className="h-8 w-8 text-clay" />
                 <div className="leading-tight">
                   <p className="font-display text-lg leading-none text-foreground">{site.shortName}</p>
                   <p className="mt-1 text-[0.62rem] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
@@ -795,7 +740,7 @@ export function MeetPooja() {
               Ask Pooja Where to Begin <ArrowRight className="size-4" aria-hidden />
             </button>
             <a href={site.links.instagram} target="_blank" rel="noopener noreferrer" className={textLink}>
-              <Instagram className="size-4 text-clay" aria-hidden /> {site.links.instagramHandle}
+              <InstagramIcon className="size-4 text-[#E1306C]" /> {site.links.instagramHandle}
             </a>
           </div>
         </Reveal>
@@ -804,7 +749,7 @@ export function MeetPooja() {
   );
 }
 
-/** Studio & Community Moments grid with heart pill badges matching reference (1000222496). */
+/** Studio & Community Moments grid with heart pill badges. */
 export function StudioMoments() {
   const wideCard = site.studioMoments[0];
   const pairCards = site.studioMoments.slice(1);
@@ -866,7 +811,7 @@ function FiveStars() {
   );
 }
 
-/** Featured dark review card + light 5-star review cards matching reference (1000222498). */
+/** Featured dark review card + light 5-star review cards. */
 export function Reviews() {
   const { rating, featuredReview, reviewQuotes } = site;
 
@@ -890,7 +835,7 @@ export function Reviews() {
           </a>
         </Reveal>
 
-        {/* Featured dark card with attached studio photo (matching 1000222498.jpg) */}
+        {/* Featured dark card with attached studio photo */}
         <Reveal className="mt-10">
           <article className="overflow-hidden rounded-2xl bg-espresso text-primary-foreground shadow-xl lg:grid lg:grid-cols-12">
             <div className="flex flex-col justify-between p-7 md:p-10 lg:col-span-7">
@@ -1046,7 +991,7 @@ export function Visit() {
                 rel="noopener noreferrer"
                 className={`${btnOutline} px-4 text-sm`}
               >
-                <MessageCircle className="size-4 text-leaf" aria-hidden /> WhatsApp
+                <WhatsAppIcon className="size-4 text-[#25D366]" /> WhatsApp
               </a>
             </div>
           </div>
@@ -1151,8 +1096,8 @@ export function Footer() {
         </button>
 
         <div className="mt-16 grid gap-10 border-t border-white/15 pt-10 md:grid-cols-3">
-          <div className="flex items-start gap-3">
-            <BrandMonogram className="size-10 border-brass/50 bg-card/95" />
+          <div className="flex items-start gap-2.5">
+            <BrandMonogram className="h-9 w-9 text-brass-soft" />
             <div>
               <p className="font-display text-2xl leading-none text-white">{site.shortName}</p>
               <p className="mt-1.5 text-sm text-primary-foreground/75">with {site.instructor}</p>
@@ -1174,7 +1119,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-10 items-center gap-2 hover:text-brass-soft"
               >
-                <MessageCircle className="size-4 text-brass-soft" aria-hidden /> WhatsApp Pure Balance
+                <WhatsAppIcon className="size-4 text-[#25D366]" /> WhatsApp Pure Balance
               </a>
             </li>
             <li>
@@ -1184,7 +1129,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-10 items-center gap-2 hover:text-brass-soft"
               >
-                <Instagram className="size-4 text-brass-soft" aria-hidden /> {site.links.instagramHandle}
+                <InstagramIcon className="size-4 text-brass-soft" /> {site.links.instagramHandle}
               </a>
             </li>
             <li>

@@ -14,47 +14,88 @@ const nav = [
   { href: "#visit", id: "visit", label: "Visit" },
 ];
 
-export function BrandMonogram({ className = "size-10" }: { className?: string }) {
+/** Clean transparent-background lotus emblem (no circle or box, like a crisp PNG logo mark). */
+export function BrandMonogram({ className = "h-9 w-9 text-clay" }: { className?: string }) {
   return (
-    <span
+    <svg
       aria-hidden
-      className={`grid shrink-0 place-items-center rounded-full border border-brass/45 bg-card text-clay shadow-xs ${className}`}
+      viewBox="0 0 48 44"
+      fill="none"
+      className={`shrink-0 ${className}`}
     >
-      <svg viewBox="0 0 40 40" fill="none" className="size-6">
-        <path
-          d="M20 7C17 12.5 14 16.5 14 21.5C14 25.1 16.7 28 20 28C23.3 28 26 25.1 26 21.5C26 16.5 23 12.5 20 7Z"
-          stroke="currentColor"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M14.2 22.5C10.8 21.5 8.5 18.8 8 15.2C11.4 15.4 14 17.4 15.2 20"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
-        <path
-          d="M25.8 22.5C29.2 21.5 31.5 18.8 32 15.2C28.6 15.4 26 17.4 24.8 20"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
-        <path d="M11 31.5H29" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity="0.7" />
-      </svg>
-    </span>
+      {/* Center lotus petal */}
+      <path
+        d="M24 4C20.2 11.2 17 16.8 17 22.8C17 27.3 20.1 30.8 24 30.8C27.9 30.8 31 27.3 31 22.8C31 16.8 27.8 11.2 24 4Z"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+      {/* Inner delicate stamen */}
+      <path
+        d="M24 13.5V27.5"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity="0.6"
+      />
+      {/* Left blooming petal */}
+      <path
+        d="M17.2 24.4C12.2 23 8.4 19.1 7.2 13.6C12.4 13.9 16.2 16.8 18.2 20.8"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Right blooming petal */}
+      <path
+        d="M30.8 24.4C35.8 23 39.6 19.1 40.8 13.6C35.6 13.9 31.8 16.8 29.8 20.8"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Outer delicate lower petals */}
+      <path
+        d="M15.4 28.4C10.8 28.8 6.8 27.2 4.5 23.8C8.4 22.8 12.2 23.8 15.2 25.8"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
+      <path
+        d="M32.6 28.4C37.2 28.8 41.2 27.2 43.5 23.8C39.6 22.8 35.8 23.8 32.8 25.8"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
+      {/* Balance arc / singing bowl rim beneath lotus */}
+      <path
+        d="M11 35.5C15.2 38.2 32.8 38.2 37 35.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
+    </svg>
   );
 }
 
-function Wordmark() {
+function Wordmark({ light = false }: { light?: boolean }) {
   const logo = site.media.logo;
   if (logo) {
     return <img src={logo.src} alt={site.name} width={logo.width} height={logo.height} className="h-10 w-auto" />;
   }
   return (
-    <span className="flex items-center gap-3 leading-none">
-      <BrandMonogram />
+    <span className="flex items-center gap-2.5 leading-none">
+      <BrandMonogram className={`h-9 w-9 transition-colors duration-300 ${light ? "text-brass-soft" : "text-clay"}`} />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[1.55rem] leading-none tracking-tight">{site.shortName}</span>
-        <span className="mt-1 text-[0.6rem] font-semibold tracking-[0.22em] text-muted-foreground uppercase">
+        <span className="font-display text-[1.6rem] leading-none tracking-tight">{site.shortName}</span>
+        <span
+          className={`mt-1 text-[0.58rem] font-semibold tracking-[0.22em] uppercase transition-colors duration-300 ${
+            light ? "text-primary-foreground/80" : "text-muted-foreground"
+          }`}
+        >
           {site.wordmarkSub}
         </span>
       </span>
@@ -64,13 +105,13 @@ function Wordmark() {
 
 export function Header() {
   const { openEnquiry, menuOpen, setMenuOpen } = useSiteUI();
-  // Header stays hidden at the top of the hero and smoothly appears only once the user scrolls down.
-  const [visible, setVisible] = useState(false);
+  // Transparent over hero (logo, name, menu visible without bg); solid ivory backdrop appears smoothly on scroll.
+  const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
 
   useEffect(() => {
     const onScroll = () => {
-      setVisible(window.scrollY > 80);
+      setScrolled(window.scrollY > 60);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -91,23 +132,23 @@ export function Header() {
     };
   }, []);
 
-  const isShown = visible || menuOpen;
+  const solid = scrolled || menuOpen;
 
   return (
     <header
-      aria-hidden={!isShown}
-      className={`fixed inset-x-0 top-0 z-40 border-b border-border/80 bg-background/95 pt-[env(safe-area-inset-top)] text-foreground shadow-[0_6px_24px_-16px_oklch(0.27_0.032_145/0.35)] backdrop-blur-md transition-[transform,opacity] duration-300 ease-out focus-within:translate-y-0 focus-within:opacity-100 ${
-        isShown ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-full opacity-0"
+      className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-[background-color,color,border-color,box-shadow] duration-300 ease-out ${
+        solid
+          ? "border-b border-border/80 bg-background/95 text-foreground shadow-[0_6px_24px_-16px_oklch(0.27_0.032_145/0.35)] backdrop-blur-md"
+          : "border-b border-transparent bg-transparent text-primary-foreground"
       }`}
     >
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-6 px-5 md:px-10">
         <a
           href="#hero"
-          tabIndex={isShown ? 0 : -1}
           aria-label={`${site.name}, back to top`}
           className="flex min-h-11 items-center"
         >
-          <Wordmark />
+          <Wordmark light={!solid} />
         </a>
 
         <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
@@ -115,9 +156,12 @@ export function Header() {
             <a
               key={item.id}
               href={item.href}
-              tabIndex={isShown ? 0 : -1}
               aria-current={active === item.id ? "true" : undefined}
-              className="relative flex min-h-11 items-center text-[0.92rem] font-medium text-foreground/85 transition-colors hover:text-foreground after:absolute after:inset-x-0 after:bottom-2 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-brass after:transition-transform after:duration-200 hover:after:scale-x-100 aria-[current=true]:text-foreground aria-[current=true]:after:scale-x-100"
+              className={`relative flex min-h-11 items-center text-[0.92rem] font-medium transition-colors after:absolute after:inset-x-0 after:bottom-2 after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-brass after:transition-transform after:duration-200 hover:after:scale-x-100 aria-[current=true]:after:scale-x-100 ${
+                solid
+                  ? "text-foreground/85 hover:text-foreground aria-[current=true]:text-foreground"
+                  : "text-primary-foreground/90 hover:text-white aria-[current=true]:text-white"
+              }`}
             >
               {item.label}
             </a>
@@ -127,9 +171,12 @@ export function Header() {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            tabIndex={isShown ? 0 : -1}
             onClick={() => openEnquiry()}
-            className="hidden min-h-10 items-center rounded-full bg-primary px-5 text-[0.88rem] font-medium text-primary-foreground transition-colors duration-200 hover:bg-primary/90 lg:inline-flex"
+            className={`hidden min-h-10 items-center rounded-full px-5 text-[0.88rem] font-medium transition-colors duration-200 lg:inline-flex ${
+              solid
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "bg-brass text-espresso hover:bg-brass-soft"
+            }`}
           >
             Plan Your First Session
           </button>
@@ -137,8 +184,11 @@ export function Header() {
           <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
             <Dialog.Trigger
               aria-label="Open menu"
-              tabIndex={isShown ? 0 : -1}
-              className="grid size-11 place-items-center rounded-full border border-border bg-card/80 text-foreground transition-colors hover:bg-oat lg:hidden"
+              className={`grid size-11 place-items-center rounded-full transition-colors lg:hidden ${
+                solid
+                  ? "border border-border bg-card/80 text-foreground hover:bg-oat"
+                  : "border border-white/30 bg-transparent text-white hover:bg-white/10"
+              }`}
             >
               <Menu className="size-5" aria-hidden />
             </Dialog.Trigger>
